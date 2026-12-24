@@ -1,0 +1,17 @@
+services:
+  gateway:
+    build:
+      context: ../..
+      dockerfile: deploy/gateway/Dockerfile
+    container_name: hxl-gateway
+    restart: unless-stopped
+    environment:
+      GATEWAY_ENV: production
+    env_file:
+      - ../../.env
+    volumes:
+      - ../../data:/app/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "0.0.0.0:18000:8000"

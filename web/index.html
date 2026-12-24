@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>华兴隆智能助手 · 武汉华兴隆</title>
+    <link rel="icon" href="/logo.svg?v=2" />
+    <link rel="preload" href="/scenes/jiangcheng.webp" as="image" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/workspace.css" />
+    <link rel="stylesheet" href="/theme.css" />
+    <script type="module" src="/theme.js"></script>
+  </head>
+  <body>
+    <div class="workspace" id="workspace">
+      <aside id="leftSidebar" aria-label="对话导航">
+        <div class="brand">
+          <img src="/logo.svg?v=2" width="36" height="36" alt="" />
+          <span>华兴隆智能助手</span>
+          <button class="icon-btn narrow" data-close-panel data-icon="x" aria-label="关闭导航"></button>
+        </div>
+        <button class="new-chat" id="btnNewChat" data-icon="plus" disabled>新对话</button>
+        <nav class="nav-links">
+          <button id="searchChats" data-icon="search">搜索对话<kbd>Ctrl K</kbd></button>
+          <button id="bookmarks" data-icon="star">我的收藏</button>
+          <button id="library" data-icon="books">制度文库</button>
+          <button id="btnAdminOps" data-icon="inbox" hidden>
+            运维管理<span id="adminPendingBadge"></span>
+          </button>
+        </nav>
+        <div class="recent-title">最近对话</div>
+        <div id="recentChats"></div>
+        <button id="profile">
+          <span class="avatar" id="avatar"></span>
+          <span class="who"><b id="name">正在登录</b><small id="dept"></small></span>
+          <span data-icon="more"></span>
+        </button>
+      </aside>
+      <button class="shade" data-close-panel aria-label="关闭侧栏" hidden></button>
+      <main>
+        <header class="topbar">
+          <button
+            id="btnToggleLeft"
+            class="icon-btn"
+            data-icon="panel"
+            title="切换侧栏"
+            aria-label="切换侧栏"
+            aria-controls="leftSidebar"
+          ></button>
+          <span class="top-divider"></span>
+          <img class="mobile-logo" src="/logo.svg?v=2" width="32" height="32" alt="" />
+          <strong id="chatTitle">智能问答</strong>
+          <div class="top-actions">
+            <button id="appearance" type="button" aria-label="外观设置" aria-haspopup="dialog" hidden>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path id="skyIcon"></path>
+              </svg>
+              <span id="appearanceLabel">随时间变化</span><span data-icon="chevron"></span>
+            </button>
+            <button
+              class="icon-btn narrow"
+              id="mobileNew"
+              title="新对话"
+              data-icon="edit"
+              aria-label="新对话"
+            ></button>
+            <button id="btnToggleRight" data-icon="book" aria-label="制度原文" hidden>原文</button>
+            <button id="help" data-icon="help" aria-label="使用帮助"><span>使用帮助</span></button>
+          </div>
+        </header>
+        <div class="global-alert" role="alert" hidden id="globalAlertBar">
+          <span id="globalAlertText"></span><button id="relogin">重新登录</button>
+        </div>
+        <div class="announcement-bar" role="status" hidden id="announcementBar">
+          <span class="announcement-icon" data-icon="megaphone"></span>
+          <span id="announcementText"></span>
+          <button type="button" class="icon-btn" id="dismissAnnouncement" data-icon="x" aria-label="收起公告"></button>
+        </div>
+        <div class="stage home" id="stage">
+          <div class="welcome" id="welcomeCard">
+            <div class="hero">
+              <div class="city" aria-hidden="true"></div>
+              <h1 id="greeting"><span id="salutation">你好</span><span id="greetingName"></span></h1>
+              <p id="subtitle">今天有什么可以帮你？</p>
+            </div>
+          </div>
+          <div
+            id="chatMessages"
+            role="log"
+            aria-label="对话内容"
+            aria-live="polite"
+            tabindex="0"
+            hidden
+          ></div>
+          <div class="compose-area">
+            <button
+              id="toEnd"
+              class="icon-btn"
+              title="回到最新回答"
+              data-icon="down"
+              aria-label="回到最新回答"
+              hidden
+            ></button>
+            <form id="chatForm">
+              <textarea
+                id="chatInput"
+                aria-label="输入问题"
+                maxlength="4000"
+                rows="1"
+                placeholder="输入你的问题，例如“年假需要提前几天申请？”"
+                disabled
+              ></textarea>
+              <div class="compose-actions">
+                <button id="scope" type="button" aria-haspopup="dialog" data-icon="layers" disabled>
+                  <span id="scopeLabel">企业管理制度</span><span data-icon="chevron"></span>
+                </button>
+                <span class="key-tip">Enter 发送</span>
+                <button
+                  type="submit"
+                  id="btnSend"
+                  aria-label="发送"
+                  title="发送"
+                  data-icon="up"
+                  disabled
+                ></button>
+              </div>
+            </form>
+          </div>
+          <div class="starters" id="starters">
+            <div id="tools">
+              <button data-tool="attendance">
+                <span class="art mint" data-icon="calculator"></span><span>考勤核算<small>迟到、早退扣款</small></span>
+              </button>
+              <button data-tool="annual"><span class="art blue" data-icon="calendar"></span><span>年假试算<small>按工龄算天数</small></span></button>
+              <button data-tool="draft"><span class="art violet" data-icon="pen"></span><span>文书起草<small>生成申请初稿</small></span></button>
+              <button data-tool="oa"><span class="art amber" data-icon="flow"></span><span>审批指南<small>前往钉钉办理</small></span></button>
+            </div>
+            <div id="serviceTools" hidden>
+              <button data-tool="incident"><span class="art mint" data-icon="pen"></span><span>记录现场故障<small>整理现象、操作与备件需求</small></span><span data-icon="next"></span></button>
+              <button data-tool="diagnose"><span class="art mint" data-icon="search"></span><span>查询设备资料<small>填写型号、报警码与现场表现</small></span><span data-icon="next"></span></button>
+            </div>
+            <section class="examples">
+              <div class="example-head">
+                <h2>常见问题</h2>
+                <button id="refresh" data-icon="refresh">换一批</button>
+              </div>
+              <div id="sampleQuestionGrid"></div>
+            </section>
+          </div>
+        </div>
+        <footer><span data-icon="shield"></span>AI 回答仅供参考，重要事项请与行政人事部核实</footer>
+      </main>
+      <aside id="rightDrawer" aria-label="制度原文" hidden>
+        <div class="source-heading">
+          <h2 data-icon="book"><span id="sourcesTitle">制度原文</span></h2>
+          <button data-close-panel class="icon-btn" data-icon="x" aria-label="关闭原文"></button>
+        </div>
+        <p id="sourceContext"></p>
+        <div id="sourceList" tabindex="0"></div>
+      </aside>
+    </div>
+    <dialog id="modal" aria-labelledby="modalTitle">
+      <div class="dialog-heading">
+        <h2 id="modalTitle"></h2>
+        <button type="button" data-icon="x" class="icon-btn" id="closeDialog" aria-label="关闭"></button>
+      </div>
+      <div id="dialogBody"></div>
+      <div id="dialogError" role="alert" hidden></div>
+    </dialog>
+    <dialog id="scan" aria-label="制度扫描原件">
+      <div class="dialog-heading">
+        <button id="prevPage" aria-label="上一页">上一页</button>
+        <strong id="pageNo"></strong>
+        <button id="nextPage" aria-label="下一页">下一页</button>
+        <button class="icon-btn" id="closeScan" data-icon="x" aria-label="关闭扫描件"></button>
+      </div>
+      <div id="scanBody" tabindex="0"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

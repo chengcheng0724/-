@@ -1,0 +1,40 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.egg-info/
+.DS_Store
+*.log
+.playwright-mcp/
+
+# Local Dify runtime & secrets
+deploy/dify/
+deploy/gateway/certs/
+*.key
+*.pem
+*.pfx
+*.p12
+
+# Runtime DB, backups, raw scans & company-private KB/eval data
+data/raw/
+data/gateway.db
+data/gateway.db-journal
+data/gateway.db-wal
+data/gateway.db-shm
+data/backups/
+data/kb_v1/
+data/kb_v2/
+data/eval/
+
+# Internal company documents, personal materials & ops logs containing internal IPs
+2026年度述职材料/
+产品效果预览图/
+docs/
+*.pdf
+*.docx
+*.zip
+项目交接与对话记忆.md
+前两类群体功能清单与时间计划.md
+功能模块开发清单.md
+软件功能核对清单.md

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 -8 420 420" role="img" aria-label="华兴隆科技">
+  <defs>
+    <linearGradient id="ring" x2="0" y2="1">
+      <stop stop-color="#ffdc09"/>
+      <stop offset=".54" stop-color="#f89a27"/>
+      <stop offset="1" stop-color="#e47842"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ring)" d="M127 125C32 147 7 199 116 225C70 206 67 196 127 173ZM354 125C449 147 474 199 365 225C411 206 414 196 354 173Z"/>
+  <path fill="#e77942" d="M127 125Q117 128 110 132Q61 172 81 200Q80 191 127 173ZM354 125Q364 128 371 132Q420 172 400 200Q401 191 354 173ZM209 115Q240 111 273 115V156Q240 151 209 157Z"/>
+  <path fill="#2771bb" d="M131 88L182 25V338L131 323ZM299 38L350 99V328L299 342Z"/>
+  <path fill="#004788" d="M182 25L204 56V206C212 216 269 216 277 206V69L299 38V342L277 338V237C269 227 212 227 204 237V334L182 338Z"/>
+</svg>

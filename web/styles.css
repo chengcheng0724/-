@@ -1,0 +1,332 @@
+:root {
+  --side: 250px;
+  --width: 792px;
+  --page-pad: clamp(28px, 5vw, 94px);
+  color: var(--ink);
+  font: 15px/1.6 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p { margin: 0 }
+body { overflow: hidden; background: var(--page) }
+[hidden], .narrow { display: none !important }
+button, textarea, select, input { color: inherit; font: inherit }
+button, a:where(.primary) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: transparent; padding: 0; border: 0; cursor: pointer; border-radius: 9px;
+  transition: background-color .16s, color .16s, box-shadow .16s, transform .16s;
+  -webkit-tap-highlight-color: transparent; text-decoration: none; flex: none;
+}
+button:disabled { cursor: default; opacity: .53 }
+button:active:not(:disabled), .primary:active { transform: scale(.98) }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 2px }
+::selection { background: var(--hover) }
+.icon { width: 1.28em; height: 1.28em; flex: none; display: inline-block; vertical-align: middle }
+.i-more { stroke-width: 3.6 }
+.icon-btn { width: 36px; height: 36px; color: var(--muted) }
+.icon-btn:hover, .top-actions button:hover { color: var(--ink); background: var(--hover) }
+h2 { font-size: 17px; font-weight: 600 }
+h3 { font-size: 16px; font-weight: 600 }
+* { scrollbar-width: thin; scrollbar-color: var(--edge) transparent }
+.workspace {
+  height: 100vh; height: 100dvh; display: flex; overflow: hidden;
+  isolation: isolate;
+}
+main { min-width: 0; flex: 1; display: flex; flex-direction: column; position: relative; }
+main, #leftSidebar, #rightDrawer { min-height: 0 }
+.topbar, .brand { display: flex; align-items: center; height: 78px; flex: none }
+.topbar { gap: 14px; padding: 0 30px 0 26px; }
+.topbar .icon-btn { color: var(--body); font-size: 17px }
+.top-divider { height: 17px; width: 1px; background: var(--line) }
+#chatTitle { font-weight: 600; font-size: 16px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.top-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex: none }
+.top-actions button { padding: 7px 10px; color: var(--muted); font-size: 14px; gap: 6px; white-space: nowrap }
+.top-actions #btnToggleRight { color: var(--action) }
+#leftSidebar {
+  width: var(--side); flex: none; padding: 0 17px; display: flex; flex-direction: column;
+  background: var(--sidebar); border-right: 1px solid var(--line);
+}
+.brand { padding-left: 6px; gap: 10px; letter-spacing: -.5px; font-size: 19px; font-weight: 700; white-space: nowrap }
+.brand .icon-btn { margin-left: auto }
+.brand img { width: 34px; height: 34px }
+.new-chat {
+  margin: 13px 2px 19px; height: 46px; gap: 9px; font-size: 15px; font-weight: 600;
+  color: var(--on-action); border-radius: 12px; background: var(--action); box-shadow: 0 3px 7px #00796a16;
+}
+.new-chat .icon { width: 20px; height: 20px; stroke-width: 2 }
+.new-chat:hover, .primary:hover, #btnSend:hover { background: var(--action-hover) }
+.nav-links { display: grid; gap: 3px; flex: none }
+.nav-links button, .recent {
+  justify-content: flex-start; gap: 13px; padding: 0 13px; height: 45px; font-size: 14px;
+  color: var(--body); text-align: left; min-width: 0;
+}
+.nav-links .icon { width: 19px; height: 19px; stroke-width: 1.7 }
+.nav-links button:hover, .recent:hover, #profile:hover { background: var(--hover) }
+kbd, #adminPendingBadge { margin-left: auto; padding: 0 5px; border-radius: 5px; font: 12px/20px "Segoe UI", sans-serif; color: var(--muted); border: 1px solid var(--line) }
+#adminPendingBadge { color: var(--action) }
+#adminPendingBadge:empty { display: none }
+.recent-title {
+  margin: 21px 8px 8px; border-top: 1px solid var(--line); padding: 23px 4px 3px;
+  font-size: 13px; color: var(--muted); font-weight: 500;
+}
+#recentChats { overflow: auto; flex: 1 }
+.history-empty { padding: 9px 12px; font-size: 13px; color: var(--muted) }
+.recent { width: 100%; height: 40px; font-size: 13.5px; gap: 9px }
+.recent .icon { color: var(--muted); width: 16px }
+.recent span, .who b, .who small { text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
+.recent.current, .recent.current .icon { color: var(--dark); background-color: var(--light) }
+#profile { margin: 12px 0 max(15px, env(safe-area-inset-bottom)); gap: 11px; text-align: left; padding: 11px; color: var(--muted) }
+.avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--light); color: var(--dark); font-weight: 600; flex: none }
+.who { display: grid; flex: 1; min-width: 0 }
+.who b { font-size: 14px; font-weight: 600; color: var(--ink) }
+.who small { font-size: 12px }
+@media (min-width:821px) { .compact #leftSidebar { display: none } }
+
+/* The start screen and the conversation share a single composer. */
+.stage { display: flex; flex-direction: column; min-height: 0; flex: 1; position: relative }
+.stage.home { overflow: auto; overflow-x: hidden; padding: 0 var(--page-pad) 16px; }
+.welcome, .starters, .home .compose-area { width: min(100%, 910px); margin-inline: auto; flex: none }
+.compose-area { width: min(calc(100% - var(--page-pad) * 2), var(--width)); margin: 0 auto; position: relative; flex: none; }
+#chatForm {
+  width: 100%; border: 1px solid var(--edge); background: var(--surface); padding: 17px 18px 14px;
+  border-radius: 21px; box-shadow: 0 3px 8px #12423f06, 0 10px 32px #1253490a;
+  transition: border-color .2s, box-shadow .2s;
+}
+.home #chatForm { padding: 22px 22px 18px; box-shadow: 0 12px 38px var(--glow), 0 2px 7px var(--glow) }
+#chatForm:focus-within { border-color: var(--action); box-shadow: 0 0 0 3px var(--glow), 0 10px 30px var(--glow) }
+#chatInput { display: block; width: 100%; background: none; padding: 0 2px; min-height: 36px; font-size: 16px; line-height: 1.6; border: 0; outline: none; resize: none; caret-color: var(--action) }
+.home #chatInput { min-height: 63px }
+#chatInput::placeholder { color: var(--muted) }
+.compose-actions { margin-top: 9px; display: flex; align-items: center; gap: 14px }
+#scope { font-size: 13px; font-weight: 500; padding: 7px 11px; gap: 7px; color: var(--dark); background: var(--light); border-radius: 9px; }
+#scope:hover { background: var(--hover) }
+#scope .i-layers { color: var(--action); width: 17px; height: 17px }
+#scope .i-chevron { width: 13px; height: 13px }
+#btnSend { margin-left: auto; border-radius: 50%; width: 40px; height: 40px; background-color: var(--action); color: var(--on-action); }
+#btnSend.ready { box-shadow: 0 4px 10px #00847730 }
+#btnSend .icon { width: 23px; height: 23px; stroke-width: 2.2 }
+.i-stop { fill: currentColor }
+.key-tip { margin-left: auto; color: var(--muted); font-size: 12px }
+.key-tip + #btnSend { margin-left: 0 }
+.starters { margin-bottom: auto }
+#tools button:hover { box-shadow: 0 4px 14px #143f3610; border-color: var(--edge); transform: translateY(-2px) }
+.art { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; font-size: 15px }
+.mint { color: var(--dark); background: var(--light) }
+.blue { color: var(--dark); background: var(--light) }
+.violet { color: #7d62cd; background: #f1ecff }
+.amber { color: var(--warning); background: var(--warning-bg) }
+.example-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px }
+.example-head h2 { font-size: 16px }
+#refresh { color: var(--muted); padding: 5px 3px; font-size: 13px; gap: 5px }
+#refresh:hover, .sample-btn:hover, .sample-btn:hover .icon { color: var(--action) }
+#refresh .icon { transition: transform .3s }
+#refresh:active .icon { transform: rotate(150deg) }
+.sample-btn { width: 100%; justify-content: start; gap: 13px; text-align: left; min-height: 49px; padding: 10px 3px; font-size: 14.5px; color: var(--body); border-radius: 0 }
+.sample-btn + .sample-btn { border-top: 1px solid var(--line) }
+.sample-btn .icon { width: 17px; height: 17px; color: var(--muted) }
+.sample-btn .i-insert { margin-left: auto; color: var(--muted); transition: transform .16s }
+.sample-btn:hover .i-insert { transform: translate(-2px,-2px) }
+footer { display: flex; flex: none; align-items: center; justify-content: center; gap: 5px; padding: 14px 14px max(18px, env(safe-area-inset-bottom)); color: var(--muted); font-size: 12px }
+footer .icon { width: 14px; height: 14px }
+.global-alert { margin: 0 20px; background: var(--warning-bg); color: var(--warning); display: flex; align-items: center; gap: 12px; padding: 9px 16px; font-size: 14px; border-radius: 10px }
+.global-alert button { margin-left: auto; text-decoration: underline }
+
+/* Each response stays linked to its own sources. */
+#chatMessages {
+  min-height: 0; flex: 1; position: relative; overflow: auto; overscroll-behavior: contain;
+  padding: 14px var(--page-pad) 24px; scroll-padding-block: 12px; overflow-anchor: none;
+}
+.turn { width: min(100%, var(--width)); margin-inline: auto; line-height: 1.8; overflow-wrap: anywhere }
+.turn + .turn { margin-top: 40px }
+.bubble-user { width: fit-content; max-width: 87%; background: var(--light); margin-left: auto; padding: 11px 18px; border-radius: 17px 17px 4px 17px; white-space: pre-wrap; }
+.ai-heading { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; margin: 24px 0 12px }
+.ai-content { color: var(--ink); font-size: 15.5px; }
+.ai-markdown h3, .ai-markdown h4 { margin: 21px 0 8px; color: var(--ink); font-size: 17px; line-height: 1.6 }
+.ai-markdown h4 { font-size: 15px }
+.ai-markdown h3:first-child { margin-top: 9px; color: var(--dark) }
+.ai-markdown p, .ai-markdown ul, .ai-markdown ol { margin: 7px 0 }
+.ai-markdown ul, .ai-markdown ol { padding-left: 1.45em }
+.ai-markdown li { margin: 5px 0 }
+.ai-markdown li::marker { color: var(--action) }
+.ai-markdown strong { font-weight: 600 }
+.ai-markdown code { font: .9em/1.6 Consolas, monospace; color: var(--dark); border-radius: 5px; padding: 2px 5px; background: var(--paper) }
+.table-wrap { margin: 16px 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px }
+table { width: 100%; min-width: 510px; border-collapse: collapse; font-size: 14px; line-height: 1.6; font-variant-numeric: tabular-nums }
+th, td { padding: 10px 12px; text-align: left; min-width: 6.2em; vertical-align: top }
+th { background: var(--paper); font-weight: 600 }
+td { border-top: 1px solid var(--line) }
+.citations, .shortcuts, .feedback-bar, .failure { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: var(--muted) }
+.cite-pill { padding: 2px 9px; border-radius: 6px; background: var(--paper); color: var(--body); font-size: 12px }
+.cite-pill[hidden] { display: none }
+.cite-more { color: var(--dark); padding: 4px 7px; font-size: 13px; font-weight: 500; border-radius: 6px }
+.cite-more:hover { background: var(--light) }
+.cite-more:focus-visible { outline: 2px solid var(--action); outline-offset: 2px }
+.ai-content { font-variant-numeric: tabular-nums; line-height: 1.8; text-wrap: pretty }
+.ai-markdown .timetable { min-width: 0; font-size: clamp(13px, 2.4vw, 15px); white-space: nowrap }
+.timetable :is(th,td) { min-width: 0; padding: 12px clamp(4px, 1.4vw, 18px); text-align: center }
+.timetable th { color: var(--muted); font-weight: 500; font-size: 13px }
+.timetable td:first-child { color: var(--dark); font-weight: 600 }
+.timetable td:not(:first-child) { font-variant-numeric: tabular-nums; letter-spacing: .01em }
+.summary strong { color: var(--dark) }
+.oa-btn, .tool-link { padding: 6px 11px; border: 1px solid var(--line); color: var(--dark); text-align: left; gap: 6px; max-width: 100% }
+.feedback-bar { gap: 5px; border-top: 1px solid var(--line); padding-top: 9px }
+.feedback-bar button { min-height: 34px; padding-inline: 8px; gap: 6px }
+.feedback-bar button:hover, .cite-pill:hover, .oa-btn:hover, .tool-link:hover { background: var(--light); color: var(--action) }
+.save[aria-pressed=true] .icon { color: #c78832; fill: #ffe3a6 }
+.failure { padding: 8px 12px; justify-content: space-between; background: var(--warning-bg); border-radius: 10px; color: var(--warning) }
+.loading { color: var(--action); animation: breathe 1.2s ease-in-out infinite alternate }
+@keyframes breathe { to { opacity: .56 } }
+#toEnd { position: absolute; top: -50px; left: calc(50% - 17px); border-radius: 50%; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 3px 14px #143d3921 }
+#rightDrawer { flex: none; width: clamp(310px, 24vw, 398px); display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--sidebar); }
+.source-heading, .dialog-heading { display: flex; align-items: center; justify-content: space-between; padding: 21px 16px 5px 22px; gap: 12px }
+.source-heading h2 { display: flex; align-items: center; gap: 8px }
+.source-heading h2 .icon { color: var(--action) }
+#sourceContext { font-size: 13px; color: var(--muted); margin: 0 18px 16px }
+#sourceList { padding: 0 16px 24px; overflow: auto; overscroll-behavior: contain; position: relative }
+.source-card { padding: 16px; margin: 0 0 13px; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; overflow-wrap: anywhere; font-size: 14px }
+.source-card.current { border-color: var(--action) }
+.source-card header { display: flex; justify-content: space-between; color: var(--dark); margin-bottom: 5px }
+.source-card small, .item small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; font-weight: 400 }
+.source-card p { margin-top: 9px; line-height: 1.85; white-space: pre-line }
+mark { color: #564019; background: #ffebae; border-radius: 3px }
+@media (min-width:1151px) {
+  .workspace:has(#rightDrawer:not([hidden])) main { --page-pad: clamp(22px, 2.7vw, 60px) }
+}
+/* Helpers and tools */
+dialog { width: min(490px, calc(100vw - 28px)); max-width: none; padding: 0; color: var(--ink); border: 0; border-radius: 20px; box-shadow: 0 18px 80px #07282226; overflow: hidden; font-size: 14px; }
+dialog[open] { display: flex; flex-direction: column; max-height: 88dvh; animation: appear .18s ease-out }
+@keyframes appear { from { opacity: .6; transform: translateY(5px) } }
+dialog::backdrop, .shade { background: rgb(16 39 42 / 27%); backdrop-filter: blur(3px) }
+.shade { position: absolute; inset: 0; z-index: 3; border-radius: 0 }
+button.shade:active { transform: none }
+.dialog-heading { padding: 17px 17px 13px 25px; flex: none }
+.dialog-heading h2 { font-size: 18px }
+#dialogBody { overflow: auto; padding: 5px 25px 26px; overscroll-behavior: contain; overflow-wrap: anywhere }
+#dialogBody p { margin-bottom: 13px; line-height: 1.8 }
+#dialogBody h3 { margin-bottom: 6px }
+.lead { font-weight: 600; font-size: 16px }
+.muted { color: var(--muted); font-size: 13px; margin-top: 9px }
+.notice { font-size: 13px; padding: 12px; color: var(--dark); background: var(--light); border-radius: 8px }
+#dialogError { flex: none; color: var(--danger); padding: 10px 24px 16px; background: var(--danger-bg) }
+#toast { position: fixed; bottom: 8%; left: 50%; transform: translateX(-50%); background: #16355b; color: white; padding: 10px 20px; width: max-content; max-width: 94%; border-radius: 10px; pointer-events: none; font-size: 14px; z-index: 5 }
+.tabs { display: flex; gap: 4px; background: var(--paper); border-radius: 11px; padding: 4px; margin-bottom: 17px }
+.tabs button { flex: 1; padding-block: 7px; font-size: 14px; color: var(--muted) }
+.tabs .selected { color: var(--dark); background: var(--surface); box-shadow: 0 2px 4px #11352914; font-weight: 600 }
+.item { width: 100%; min-height: 49px; justify-content: flex-start; text-align: left; padding: 10px 12px; gap: 11px }
+.item:hover:not(:disabled), .item.current, .tag:hover { color: var(--dark); background: var(--light) }
+.item span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.item .icon { color: var(--action) }
+.inline, .actions { display: flex; align-items: center; gap: 9px; margin-bottom: 12px }
+.actions { margin: 22px 0 0; justify-content: flex-end; flex-wrap: wrap }
+.field { display: grid; gap: 6px; margin: 0 0 14px; font-size: 14px; font-weight: 500 }
+dialog :is(input, select, textarea) { width: 100%; min-width: 0; padding: 9px 11px; color: var(--body); font-weight: 400; border-radius: 9px; border: 1px solid var(--edge); background: var(--surface); resize: vertical }
+dialog :is(input, select, textarea):focus { border-color: var(--action); outline: 2px solid var(--light); }
+.record select { width: 39% }
+.primary, .secondary, .tag, .text-btn { padding: 8px 17px; font-size: 14px; font-weight: 500; min-height: 40px }
+.primary { color: var(--on-action); background: var(--action) }
+.secondary { color: var(--body); border: 1px solid var(--edge); background: var(--surface) }
+.secondary:hover { border-color: var(--action) }
+.tag { background: var(--paper); margin: 0 8px 10px 0 }
+.text-btn { padding-inline: 8px; color: var(--action) }
+.text-btn:hover { background: var(--light) }
+@media (max-width:1150px) {
+  #rightDrawer { position: absolute; inset: 0 0 0 auto; z-index: 4; width: min(92vw, 390px); }
+  :root { --page-pad: 34px }
+}
+@media (max-width:980px) {
+  :root { --side: 212px; --page-pad: 23px }
+  .brand { font-size: 17px; gap: 7px; padding-left: 0 }
+}
+@media (max-width:820px) {
+  :root { --side: min(286px, 88vw); --page-pad: clamp(16px, 5vw, 35px) }
+  .narrow { display: inline-flex !important }
+  #leftSidebar { position: absolute; inset: 0 auto 0 0; z-index: 4; transform: translateX(-101%); transition: transform .18s; visibility: hidden }
+  .menu-open #leftSidebar { transform: none; visibility: visible }
+  .brand { height: 66px; padding-left: 4px }
+  .topbar { height: 60px; padding: 0 12px; gap: 6px }
+  .top-divider, .key-tip, .top-actions #help span, kbd { display: none }
+  .top-actions { gap: 0 }
+  .top-actions button { min-height: 40px; padding: 7px 9px; font-size: 15px }
+  #btnSend { margin-left: auto }
+  .key-tip + #btnSend { margin-left: auto }
+  #chatForm, .home #chatForm { padding: 15px 15px 12px; border-radius: 18px }
+  #chatInput { min-height: 30px }
+  .home #chatInput { min-height: 67px }
+  #scope { min-height: 38px }
+  #btnSend { width: 40px; height: 40px }
+  .turn { font-size: 15px }
+  .feedback-bar button { min-height: 40px; padding-inline: 7px }
+  .cite-pill { min-height: 32px }
+  footer { font-size: 11px; padding: 11px 5px max(12px, env(safe-area-inset-bottom)) }
+  dialog :is(input, textarea, select) { font-size: 16px }
+  .dialog-heading { padding-left: 18px }
+  #dialogBody { padding-inline: 18px }
+  .sample-btn { font-size: 14px; min-height: 50px; gap: 10px }
+}
+@media (max-width:600px) {
+  table.responsive, .responsive tbody, .responsive tr { display: block; min-width: 0 }
+  .responsive thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden }
+  .responsive td { display: block; border: 0; padding-block: 6px; min-width: 0 }
+  .responsive td:first-child { padding-block: 9px; background: var(--paper); font-weight: 600 }
+  .responsive td::before { content: attr(data-label); margin-right: 10px; color: var(--muted); font-weight: 400; font-size: 13px }
+  .responsive td:last-child { padding-bottom: 10px }
+  .art { width: 41px; height: 41px; border-radius: 13px; font-size: 17px }
+  .example-head h2 { font-size: 15px }
+  #chatMessages { padding-top: 9px }
+  #chatTitle { font-size: 15px }
+  .ai-content { font-size: 15px }
+  .bubble-user { padding: 10px 14px }
+  .topbar { height: 54px }
+  .compose-actions { gap: 8px }
+}
+@media (max-width:380px) {
+  :root { --page-pad: 13px }
+  .sample-btn { font-size: 13.5px; gap: 7px }
+  .primary, .secondary, .text-btn { padding-inline: 10px }
+  .feedback-bar { gap: 2px }
+  .brand { font-size: 15px }
+  .brand img { width: 29px }
+}
+@media (max-height:740px) {
+  .topbar, .brand { height: 56px }
+  .home #chatInput { min-height: 48px }
+  .sample-btn { min-height: 44px }
+  .home #chatForm { padding-block: 16px 12px }
+}
+@media (max-height:540px) {
+  .topbar { height: 44px }
+  footer, .city { display: none }
+  #chatForm { padding: 9px 11px }
+  .compose-actions { margin-top: 2px }
+  #leftSidebar { overflow: auto }
+  #recentChats { min-height: 58px; flex: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
+}
+
+
+.view-page { margin-top: 12px; font-size: 13px; color: var(--action); min-height: 28px }
+.view-page:hover { text-decoration: underline }
+#scan { width: min(94vw, 880px) }
+#scan .dialog-heading { padding: 10px 14px; gap: 6px; flex: none; font-size: 13px }
+#scan .dialog-heading button:not(.icon-btn) { padding: 8px; color: var(--action) }
+#scanBody { min-height: 140px; padding: 8px; overflow: auto; overscroll-behavior: contain; background: var(--paper); text-align: center }
+#scanBody img { display: block; width: 100%; cursor: zoom-in }
+#scanBody img.zoom { width: 1420px; cursor: zoom-out }
+
+
+.summary { background: var(--light); padding: 14px 18px; border-radius: 12px }
+.ai-markdown .summary h3:first-child { margin: 0 0 6px; font-size: 15px }
+.summary ul, .summary li:last-child { margin-bottom: 0 }
+.summary ul:has(li:only-child) { padding-left: 0; list-style: none }
+.summary .tool-link { margin-top: 12px; font-size: 14px; background: var(--surface) }
+.follow-up { color: var(--body); background: var(--paper); margin-top: 10px; padding: 8px 11px; font-size: 13px; text-align: left; gap: 12px }
+.follow-up:hover { color: var(--dark); background-color: var(--light) }
+.record select { min-width: 84px }
+@media (max-width:600px) {
+  .summary { padding: 12px 14px }
+  .record { gap: 6px }
+}
+

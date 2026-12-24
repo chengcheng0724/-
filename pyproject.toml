@@ -1,0 +1,18 @@
+[project]
+name = "huaxinglong-assistant"
+version = "0.1.0"
+description = "武汉华兴隆企业内部 AI 知识与协同软件 — 确定性制度计算与合规护栏核心模块"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+ocr = ["pymupdf>=1.24", "rapidocr-onnxruntime>=1.3"]
+docs = ["python-docx>=1.1"]
+gateway = ["fastapi>=0.115", "uvicorn[standard]>=0.32", "httpx>=0.28", "python-docx>=1.1", "pypdf>=5.0", "openpyxl>=3.1", "python-pptx>=1.0"]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

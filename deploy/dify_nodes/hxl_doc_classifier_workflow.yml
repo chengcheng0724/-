@@ -1,0 +1,175 @@
+app:
+  description: 武汉华兴隆文档智能分类工作流：根据上传文档标题与正文摘录判定文档类型、目标知识库与理由。
+  icon: 🗂️
+  icon_background: '#EAF6F3'
+  icon_type: emoji
+  mode: workflow
+  name: 华兴隆文档智能分类工作流
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+version: 0.7.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload: {}
+    opening_statement: ''
+    retriever_resource:
+      enabled: false
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - id: start-source-llm_classify-target
+      source: start
+      sourceHandle: source
+      target: llm_classify
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: start
+        targetType: llm
+        isInIteration: false
+        isInLoop: false
+    - id: llm_classify-source-end-target
+      source: llm_classify
+      sourceHandle: source
+      target: end
+      targetHandle: target
+      type: custom
+      zIndex: 0
+      data:
+        sourceType: llm
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+    nodes:
+    - id: start
+      type: custom
+      position:
+        x: 80
+        y: 240
+      positionAbsolute:
+        x: 80
+        y: 240
+      sourcePosition: right
+      targetPosition: left
+      width: 244
+      height: 116
+      selected: false
+      zIndex: 0
+      data:
+        type: start
+        title: 文档输入
+        selected: false
+        variables:
+        - variable: filename
+          label: 文件名
+          type: text-input
+          required: true
+          max_length: 200
+          options: []
+        - variable: excerpt
+          label: 标题与正文摘录
+          type: paragraph
+          required: true
+          options: []
+        - variable: doc_types
+          label: 候选文档类型JSON
+          type: paragraph
+          required: true
+          options: []
+    - id: llm_classify
+      type: custom
+      position:
+        x: 400
+        y: 240
+      positionAbsolute:
+        x: 400
+        y: 240
+      sourcePosition: right
+      targetPosition: left
+      width: 244
+      height: 98
+      selected: false
+      zIndex: 0
+      data:
+        type: llm
+        title: 文档类型智能判别
+        selected: false
+        model:
+          provider: langgenius/deepseek/deepseek
+          name: deepseek-flash
+          mode: chat
+          completion_params:
+            temperature: 0.0
+            thinking: false
+        prompt_template:
+        - role: system
+          text: "你是武汉华兴隆企业内部知识库管理员助手，负责根据上传文档的文件名、标题目录和正文摘录，准确判断文档类型与建议归属的知识库。\n\n\
+            请严格从输入的候选文档类型（doc_types）中选择最匹配的一项，并且只输出一段合法 JSON（不要输出 Markdown 代码块、不要添加任何额外说明）：\n\
+            {\n  \"doc_type\": \"<候选类型中的 id，例如 admin_policy / admin_notice / equipment_manual\
+            \ / fault_case / operation_sop / other_doc>\",\n  \"suggested_tier\":\
+            \ \"<general_policy 或 aftersales_tech>\",\n  \"summary\": \"<40字以内的简体中文一句话内容摘要>\"\
+            ,\n  \"reason\": \"<50字以内的判断依据，说明命中了哪些内容特征>\",\n  \"confidence\": \"<高\
+            \ / 中 / 低>\"\n}\n\n归属规则：\n- 涉及公司考勤、请假、加班、奖惩、员工行为规范、全员行政通知、放假调休等全员公开内容\
+            \ -> suggested_tier 为 general_policy；\n- 涉及暖通/热泵/光伏/智慧能源设备参数、维修手册、故障报警排查、施工调试\
+            \ SOP 等技术运维内容 -> suggested_tier 为 aftersales_tech；\n- 无法确定时选 other_doc，confidence\
+            \ 填“低”，交由管理员人工定夺。"
+        - role: user
+          text: '【候选文档类型】
+
+            {{#start.doc_types#}}
+
+
+            【文件名】
+
+            {{#start.filename#}}
+
+
+            【文档内容摘录】
+
+            {{#start.excerpt#}}'
+        context:
+          enabled: false
+          variable_selector: []
+        vision:
+          enabled: false
+    - id: end
+      type: custom
+      position:
+        x: 720
+        y: 240
+      positionAbsolute:
+        x: 720
+        y: 240
+      sourcePosition: right
+      targetPosition: left
+      width: 244
+      height: 90
+      selected: false
+      zIndex: 0
+      data:
+        type: end
+        title: 返回分类JSON
+        selected: false
+        outputs:
+        - variable: result
+          value_selector:
+          - llm_classify
+          - text
+    viewport:
+      x: 0
+      y: 40
+      zoom: 0.8

@@ -1,0 +1,17 @@
+**
+!deploy/
+!deploy/gateway/
+!deploy/gateway/Dockerfile
+!src/
+!src/**
+!web/
+!web/**
+!data/
+!data/kb_v1/
+!data/kb_v1/**
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.pem
+**/*.key
+**/*.db*
